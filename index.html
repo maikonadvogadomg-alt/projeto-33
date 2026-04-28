@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, standalone">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="description" content="Meu Progressive Web App">
+  <link rel="manifest" href="manifest.json">
+  <title>Meu PWA</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: #1e293b; border-radius: 20px; padding: 40px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+    h1 { font-size: 2rem; margin-bottom: 10px; }
+    p { color: #94a3b8; margin-bottom: 30px; }
+    .status { background: #0f172a; border-radius: 12px; padding: 15px; margin-bottom: 20px; font-size: 0.9rem; color: #64748b; }
+    .btn { background: #6366f1; color: #fff; border: none; padding: 14px 28px; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; }
+    .btn:hover { background: #4f46e5; }
+    .offline { display: none; background: #dc2626; color: #fff; padding: 10px; border-radius: 8px; margin-top: 15px; font-size: 0.9rem; }
+    .online { display: none; background: #16a34a; color: #fff; padding: 10px; border-radius: 8px; margin-top: 15px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🚀 Meu PWA</h1>
+    <p>Progressive Web App instalável</p>
+    <div class="status" id="status">Verificando conexão...</div>
+    <button class="btn" onclick="instalar()">📲 Instalar App</button>
+    <div class="offline" id="offline">⚠️ Sem conexão — modo offline</div>
+    <div class="online" id="online">✅ Conectado!</div>
+  </div>
+  <script>
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    async function instalar() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('status').textContent = outcome === 'accepted' ? 'App instalado!' : 'Instalação cancelada';
+      } else {
+        alert('Para instalar: menu do navegador → "Adicionar à tela inicial"');
+      }
+    }
+    function atualizarStatus() {
+      const online = navigator.onLine;
+      document.getElementById('status').textContent = online ? '🟢 Online' : '🔴 Offline';
+      document.getElementById('offline').style.display = online ? 'none' : 'block';
+      document.getElementById('online').style.display = online ? 'block' : 'none';
+    }
+    window.addEventListener('online', atualizarStatus);
+    window.addEventListener('offline', atualizarStatus);
+    atualizarStatus();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').then(() => console.log('SW registrado'));
+    }
+  </script>
+</body>
+</html>
